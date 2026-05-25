@@ -11,7 +11,8 @@ Proyek ini adalah halaman profil interaktif yang dibuat sebagai bagian dari Tuga
 
 ## 🚀 Fitur
 
-- Desain modern dan responsif dengan tema dark mode.
+- **Dual Theme Support:** Mendukung tema Terang (Light) dan Gelap (Dark) yang dapat diganti melalui toggle di statusbar.
+- Desain modern dan responsif dengan tema dark mode sebagai default.
 - Animasi interaktif pada kartu informasi.
 - Simulasi terminal bash.
 - Cursor kustom dengan efek *ring*.
