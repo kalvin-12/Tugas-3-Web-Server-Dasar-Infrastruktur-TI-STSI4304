@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalvin Hidayatullah — 048815377</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23c8ff00'/><text x='50%' y='50%' dominant-baseline='central' text-anchor='middle' font-family='sans-serif' font-size='60' font-weight='bold' fill='%2306060a'>K</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Source+Code+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #06060a; --surface: #111118; --surface2: #18181f;
+      --border: rgba(255,255,255,0.06); --border-hover: rgba(255,255,255,0.14);
+      --accent: #c8ff00; --accent-dim: rgba(200,255,0,0.12);
+      --blue: #4af0ff; --pink: #ff4af0;
+      --text: #e8e8ec; --muted: #52525e; --muted2: #3a3a44;
+    }
+    html, body { height: 100%; background: var(--bg); color: var(--text); overflow-x: hidden; }
+    #canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    #cursor { position: fixed; width: 8px; height: 8px; background: var(--accent); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); mix-blend-mode: difference; }
+    #cursor-ring { position: fixed; width: 36px; height: 36px; border: 1px solid rgba(200,255,0,0.4); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: width 0.3s, height 0.3s, border-color 0.3s; }
+    .statusbar { position: fixed; top: 0; left: 0; right: 0; height: 40px; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; background: rgba(6,6,10,0.85); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
+    .statusbar-left { display: flex; align-items: center; gap: 12px; }
+    .status-dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: blink 1.8s ease-in-out infinite; }
+    .status-text { font-family: 'Source Code Pro', monospace; font-size: 10px; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
+    .page { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 5rem 1.5rem 3rem; position: relative; z-index: 1; }
+    .card { max-width: 720px; width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 24px; overflow: hidden; animation: fadeSlideUp 0.9s cubic-bezier(0.16,1,0.3,1) both; }
+    .card-glow { height: 1px; background: linear-gradient(90deg, transparent 0%, var(--accent) 40%, var(--blue) 70%, transparent 100%); animation: glowPulse 3s ease-in-out infinite alternate; }
+    .hero { padding: 3.5rem 4rem 2.5rem; }
+    .hero-eyebrow { display: flex; align-items: center; gap: 10px; margin-bottom: 2rem; }
+    .eyebrow-line { flex: 0 0 32px; height: 1px; background: var(--accent); }
+    .eyebrow-text { font-family: 'Source Code Pro', monospace; font-size: 10px; letter-spacing: 0.2em; color: var(--accent); text-transform: uppercase; }
+    .hero-name { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: clamp(2.8rem, 7vw, 4.5rem); line-height: 0.95; letter-spacing: -0.03em; }
+    .hero-name .line1 { display: block; color: var(--text); }
+    .hero-name .line2 { display: block; background: linear-gradient(135deg, var(--accent) 0%, var(--blue) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .hero-sub { font-family: 'Source Code Pro', monospace; font-size: 11px; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; margin-top: 1.5rem; }
+    .divider { height: 1px; background: var(--border); margin: 0 4rem; }
+    .info-section { padding: 2rem 4rem 2.5rem; }
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .info-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 14px; padding: 1.2rem 1.4rem; cursor: default; position: relative; overflow: hidden; transition: border-color 0.3s, background 0.3s; }
+    .info-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(200,255,0,0.06) 0%, transparent 60%); opacity: 0; transition: opacity 0.3s; }
+    .info-card:hover { border-color: var(--border-hover); background: #1a1a22; }
+    .info-card:hover::before { opacity: 1; }
+    .info-card.wide { grid-column: 1 / -1; }
+    .info-card.nim-card { border-color: rgba(200,255,0,0.15); }
+    .info-label { font-family: 'Source Code Pro', monospace; font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+    .info-label::before { content: ''; display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+    .info-value { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 1rem; color: var(--text); }
+    .info-value.mono { font-family: 'Source Code Pro', monospace; font-size: 1.15rem; color: var(--accent); letter-spacing: 0.04em; }
+    .info-value.blue { color: var(--blue); font-family: 'Source Code Pro', monospace; font-size: 0.9rem; }
+    .terminal-section { padding: 0 4rem 2rem; }
+    .terminal { background: #08080d; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .terminal-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--surface2); border-bottom: 1px solid var(--border); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.r { background: #ff5f57; } .dot.y { background: #febc2e; } .dot.g { background: #28c840; }
+    .terminal-title { font-family: 'Source Code Pro', monospace; font-size: 10px; color: var(--muted); margin-left: auto; }
+    .terminal-body { padding: 1.5rem; font-family: 'Source Code Pro', monospace; font-size: 12px; line-height: 2; }
+    .t-prompt { color: var(--accent); }
+    .t-cmd { color: var(--text); }
+    .t-output { color: #5a9e6f; }
+    .t-url { color: var(--blue); text-decoration: underline; cursor: pointer; }
+    .t-cursor { display: inline-block; width: 8px; height: 14px; background: var(--accent); animation: blink 1s step-end infinite; vertical-align: -2px; margin-left: 2px; }
+    .stats-section { padding: 0 4rem 2.5rem; display: flex; gap: 12px; }
+    .stat-card { flex: 1; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.2rem; text-align: center; }
+    .stat-num { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 1.6rem; letter-spacing: -0.02em; line-height: 1; margin-bottom: 4px; }
+    .stat-num.a { color: var(--accent); } .stat-num.b { color: var(--blue); } .stat-num.p { color: var(--pink); }
+    .stat-label { font-family: 'Source Code Pro', monospace; font-size: 9px; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; }
+    .footer-section { padding: 1.5rem 4rem; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .footer-left { font-family: 'Source Code Pro', monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.08em; }
+    .footer-badge { display: flex; align-items: center; gap: 8px; background: var(--accent-dim); border: 1px solid rgba(200,255,0,0.25); border-radius: 100px; padding: 6px 14px; }
+    .footer-badge-dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: blink 1.8s ease-in-out infinite; }
+    .footer-badge-text { font-family: 'Source Code Pro', monospace; font-size: 10px; color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase; }
+    .hover-msg { font-family: 'Source Code Pro', monospace; font-size: 10px; color: var(--muted); margin-top: 1.5rem; text-align: center; letter-spacing: 0.08em; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+    @keyframes glowPulse { from{opacity:0.5} to{opacity:1} }
+    @keyframes fadeSlideUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+    @media (max-width: 560px) {
+      .hero,.info-section,.terminal-section,.stats-section,.footer-section{padding-left:1.5rem;padding-right:1.5rem;}
+      .divider{margin:0 1.5rem;}
+      .info-grid{grid-template-columns:1fr;}
+      .info-card.wide{grid-column:1;}
+      .hero-name{font-size:2.5rem;}
+      .stats-section{flex-direction:column;}
+    }
+  </style>
+</head>
+<body>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<canvas id="canvas"></canvas>
+
+<div class="statusbar">
+  <div class="statusbar-left">
+    <span class="status-dot"></span>
+    <span class="status-text">Server Online</span>
+    <span class="status-text" style="color:#2a2a34">·</span>
+    <span class="status-text">STSI 4304</span>
+  </div>
+  <span class="status-text" id="clock">--:--:--</span>
+</div>
+
+<main class="page">
+  <div class="card">
+    <div class="card-glow"></div>
+    <div class="hero">
+      <div class="hero-eyebrow">
+        <span class="eyebrow-line"></span>
+        <span class="eyebrow-text">Web Server — Tugas 3</span>
+      </div>
+      <h1 class="hero-name">
+        <span class="line1">Kalvin</span>
+        <span class="line2">Hidayatullah</span>
+      </h1>
+      <p class="hero-sub">Universitas Terbuka &nbsp;·&nbsp; Sistem Informasi</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="info-section">
+      <div class="info-grid">
+        <div class="info-card" id="c1">
+          <div class="info-label">Nama</div>
+          <div class="info-value">Kalvin Hidayatullah</div>
+        </div>
+        <div class="info-card nim-card" id="c2">
+          <div class="info-label">NIM</div>
+          <div class="info-value mono">048815377</div>
+        </div>
+        <div class="info-card" id="c3">
+          <div class="info-label">Program Studi</div>
+          <div class="info-value">Sistem Informasi</div>
+        </div>
+        <div class="info-card" id="c4">
+          <div class="info-label">Fakultas</div>
+          <div class="info-value">Sains &amp; Teknologi</div>
+        </div>
+        <div class="info-card wide" id="c5">
+          <div class="info-label">Mata Kuliah</div>
+          <div class="info-value">Dasar Infrastruktur TI — STSI 4304</div>
+        </div>
+        <div class="info-card wide" id="c6">
+          <div class="info-label">Domain</div>
+          <div class="info-value blue">www.048815377.com</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="terminal-section">
+      <div class="terminal">
+        <div class="terminal-bar">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span class="terminal-title">bash — web-server-tugas3</span>
+        </div>
+        <div class="terminal-body">
+          <div><span class="t-prompt">$ </span><span class="t-cmd" id="cmd1"></span></div>
+          <div id="out1" style="display:none"><span class="t-output">&#x2713; Apache running on port 80</span></div>
+          <div id="line2" style="display:none"><span class="t-prompt">$ </span><span class="t-cmd" id="cmd2"></span></div>
+          <div id="out2" style="display:none"><span class="t-output">&#x2713; Deployed &rarr; </span><span class="t-url" onclick="window.open('https://web-server-tugas3.vercel.app','_blank')">https://web-server-tugas3.vercel.app</span></div>
+          <div id="line3" style="display:none"><span class="t-prompt">$ </span><span class="t-cmd" id="cmd3"></span><span class="t-cursor" id="tc"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-section">
+      <div class="stat-card">
+        <div class="stat-num a">99.9</div>
+        <div class="stat-label">Uptime %</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num b" id="resp">12</div>
+        <div class="stat-label">Response ms</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num p" id="visits">0</div>
+        <div class="stat-label">Hover Visits</div>
+      </div>
+    </div>
+
+    <div class="footer-section">
+      <span class="footer-left">Universitas Terbuka &copy; 2025</span>
+      <div class="footer-badge">
+        <span class="footer-badge-dot"></span>
+        <span class="footer-badge-text">Live</span>
+      </div>
+    </div>
+  </div>
+  <p class="hover-msg" id="hmsg">Hover pada card untuk efek interaktif</p>
+</main>
+
+<script>
+// Clock
+function tick(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('id-ID',{hour12:false});}
+tick(); setInterval(tick,1000);
+
+// Custom cursor
+const cur=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function animRing(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing);})();
+document.querySelectorAll('.info-card,.t-url,.footer-badge').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ring.style.width='56px';ring.style.height='56px';ring.style.borderColor='rgba(200,255,0,0.7)';});
+  el.addEventListener('mouseleave',()=>{ring.style.width='36px';ring.style.height='36px';ring.style.borderColor='rgba(200,255,0,0.4)';});
+});
+
+// Canvas grid
+const cv=document.getElementById('canvas'),cx=cv.getContext('2d');
+let W,H,cmx=-1000,cmy=-1000,ft=0;
+function rsz(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;}
+rsz(); window.addEventListener('resize',rsz);
+document.addEventListener('mousemove',e=>{cmx=e.clientX;cmy=e.clientY;});
+const SP=60;
+(function drawG(){
+  cx.clearRect(0,0,W,H);
+  const cols=Math.ceil(W/SP)+1,rows=Math.ceil(H/SP)+1;
+  for(let i=0;i<cols;i++){for(let j=0;j<rows;j++){
+    const x=i*SP,y=j*SP,dx=x-cmx,dy=y-cmy,d=Math.sqrt(dx*dx+dy*dy);
+    const inf=Math.max(0,1-d/200),sz=0.8+inf*3,al=0.05+inf*0.28;
+    cx.beginPath();cx.arc(x,y,sz,0,Math.PI*2);cx.fillStyle=`rgba(200,255,0,${al})`;cx.fill();
+  }}
+  const sy=(ft*0.4)%H,gr=cx.createLinearGradient(0,sy-50,0,sy+50);
+  gr.addColorStop(0,'rgba(200,255,0,0)');gr.addColorStop(0.5,'rgba(200,255,0,0.025)');gr.addColorStop(1,'rgba(200,255,0,0)');
+  cx.fillStyle=gr;cx.fillRect(0,sy-50,W,100);
+  ft++;requestAnimationFrame(drawG);
+})();
+
+// Card hover glow
+let hv=0;
+document.querySelectorAll('.info-card').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    card.style.setProperty('--mx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%');
+    card.style.setProperty('--my',((e.clientY-r.top)/r.height*100).toFixed(1)+'%');
+  });
+  card.addEventListener('mouseenter',()=>{
+    hv++;
+    document.getElementById('visits').textContent=hv;
+    document.getElementById('hmsg').textContent='Card dihover '+hv+'x \u00b7 Efek aktif';
+  });
+});
+
+// Terminal typewriter
+const tlines=[
+  {id:'cmd1',text:'sudo systemctl status apache2',out:'out1',next:'line2',d:900},
+  {id:'cmd2',text:'vercel --prod deploy',out:'out2',next:'line3',d:1600},
+  {id:'cmd3',text:'echo "Server is LIVE"',out:null,next:null,d:0},
+];
+function type(id,txt,cb){const el=document.getElementById(id);let i=0;const iv=setInterval(()=>{el.textContent+=txt[i++];if(i>=txt.length){clearInterval(iv);if(cb)cb();}},42);}
+function runLine(n){
+  const l=tlines[n];
+  type(l.id,l.text,()=>{
+    setTimeout(()=>{
+      if(l.out)document.getElementById(l.out).style.display='block';
+      if(l.next){document.getElementById(l.next).style.display='block';setTimeout(()=>runLine(n+1),300);}
+      else document.getElementById('tc').style.display='none';
+    },l.d);
+  });
+}
+setTimeout(()=>runLine(0),1000);
+
+// Live response counter
+let r=12;
+setInterval(()=>{r=Math.max(8,Math.min(38,r+(Math.random()-.5)*7));document.getElementById('resp').textContent=Math.round(r);},2000);
+</script>
+</body>
+</html>
